@@ -10,7 +10,6 @@
 
 [![Releases](https://img.shields.io/badge/Download-Releases-3DDC84?style=for-the-badge)](https://github.com/Rahul-Dahale/OrbitCast/releases)
 
-<img src="docs/demo.gif" alt="Animated download progress preview" width="260"/>
 
 </div>
 
