@@ -20,8 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -51,7 +49,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.orbitcast.app.ui.theme.OrbitColors
+import com.orbitcast.app.ui.art.OrbitIcons
+import com.orbitcast.app.ui.theme.OrbitTheme
 import com.orbitcast.app.ui.util.formatBytes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -113,18 +112,19 @@ fun DocumentViewerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel
         }
     }
 
+    val colors = OrbitTheme.colors
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text(file.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                    IconButton(onClick = onBack) { Icon(OrbitIcons.Back, "Back") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
-                    titleContentColor = OrbitColors.TextPrimary,
-                    navigationIconContentColor = OrbitColors.TextPrimary,
+                    titleContentColor = colors.ink,
+                    navigationIconContentColor = colors.ink,
                 ),
             )
         },
@@ -132,19 +132,19 @@ fun DocumentViewerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (val s = state) {
                 is DocState.Loading -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(color = OrbitColors.Cyan)
+                    CircularProgressIndicator(color = colors.signal)
                     Text(
                         "${formatBytes(s.bytes)} of ${formatBytes(file.size)}",
-                        color = OrbitColors.TextMuted, modifier = Modifier.padding(top = 12.dp),
+                        color = colors.muted, modifier = Modifier.padding(top = 12.dp),
                     )
                 }
                 is DocState.Failed -> Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(s.message, color = OrbitColors.TextMuted)
+                    Text(s.message, color = colors.muted)
                     TextButton(onClick = { attempt++ }) { Text("Try again") }
                 }
                 is DocState.Text -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                    Text(s.text, color = OrbitColors.TextPrimary, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
-                    if (s.truncated) Text("Preview shows the first 1 MB.", color = OrbitColors.TextMuted, modifier = Modifier.padding(top = 12.dp))
+                    Text(s.text, color = colors.ink, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+                    if (s.truncated) Text("Preview shows the first 1 MB.", color = colors.muted, modifier = Modifier.padding(top = 12.dp))
                 }
                 is DocState.Pdf -> PdfPages(s.file)
             }
@@ -165,7 +165,7 @@ private fun PdfPages(file: File) {
 
     if (renderer == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("This PDF can't be displayed (it may be encrypted or damaged).", color = OrbitColors.TextMuted, modifier = Modifier.padding(32.dp))
+            Text("This PDF can't be displayed (it may be encrypted or damaged).", color = OrbitTheme.colors.muted, modifier = Modifier.padding(32.dp))
         }
         return
     }
@@ -218,7 +218,7 @@ private fun PdfPage(renderer: PdfRenderer, lock: Mutex, index: Int, widthPx: Int
     val loaded = page
     if (loaded == null) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.707f).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = OrbitColors.Cyan)
+            CircularProgressIndicator(color = OrbitTheme.colors.signal)
         }
     } else {
         Image(

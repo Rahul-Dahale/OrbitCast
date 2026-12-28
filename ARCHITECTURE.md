@@ -50,7 +50,7 @@ Planned for later modules, all reusing `:core`:
 | Downloads | `core/client/Downloader` | MediaStore on Android 10+, public Downloads on 8-9; pause = cancel + keep partial, resume = `Range` request; progress and speed per item |
 | Session | `app/client/ClientSession` | The connected Host, shared across screens |
 | Screens | `app/ui/` | Role picker, Connect (radar, list, address, QR scan), Library (tabs: Videos, Music, Photos, Documents, All Files), Downloads |
-| Art | `app/ui/art/Illustrations.kt` | Canvas radar, Host/Client card art, empty state |
+| Art | `app/ui/art/` | Animated Canvas art (home orbit, radar, Host, Client, empty state) and custom line icons in `OrbitIcons` |
 
 Screen flow: Role picker → Host dashboard, or Connect → Library ⇄ Downloads.
 
@@ -67,7 +67,9 @@ Known gaps in this module:
 | Video / music player | `app/ui/player/PlayerScreen` | Media3 ExoPlayer streaming over HTTP Range. Tap toggles controls, double-tap left/right = -10s/+10s, swipe left half = brightness, right half = volume, seek bar with buffered layer, speed 0.5x-2x, fit/fill, rotate, previous/next through the folder's playlist, auto-hide, forced landscape for video |
 | Player plumbing | `app/ui/player/PlayerSupport` | `rememberExoPlayer`, `PlayerUiState`, `SeekBar`, spinning-record `AudioArt` |
 | Image viewer | `app/ui/viewer/ImageViewerScreen` | Coil, swipe between photos, pinch and double-tap zoom, pan |
-| Backdrop | `app/ui/art/OrbitBackdrop` | Gradient, glows, faint orbit rings with slow dots, stars. Drawn once in `MainActivity` behind every phone and TV screen; cards use translucent `OrbitColors.Glass` |
+| Backdrop | `app/ui/art/OrbitBackdrop` | Still gradient, glows and one orbit ring, with stars in dark mode |
+| Theme | `app/ui/theme/Theme.kt` | Light and dark palettes, Outfit headings; the System/Light/Dark choice is saved by `ThemeStore`. TV is always dark |
+| Navigation bar | `app/ui/components/GlassNavBar.kt` | Floating capsule over a blurred copy of the screen (Android 12+; solid tint below). Hidden on players and viewers |
 | TV UI | `app/ui/tv/` | Chosen at launch when the device is a TV. Connect, Library (focus-driven category menu + card grid), remote-driven player (OK = play/pause, Left/Right = seek, hold to accelerate, Next/Previous) |
 
 The TV app is a Client. Hosting is done from a phone or tablet because TVs have no usable folder picker.

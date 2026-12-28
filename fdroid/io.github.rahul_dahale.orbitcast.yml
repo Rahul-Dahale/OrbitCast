@@ -1,0 +1,25 @@
+Categories:
+  - File Transfer
+  - Local Media Player
+License: GPL-3.0-or-later
+AuthorName: Rahul Dahale
+SourceCode: https://github.com/Rahul-Dahale/OrbitCast
+IssueTracker: https://github.com/Rahul-Dahale/OrbitCast/issues
+
+AutoName: OrbitCast
+
+RepoType: git
+Repo: https://github.com/Rahul-Dahale/OrbitCast.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: REPLACE_WITH_FULL_COMMIT_HASH_OF_TAG_v1.0.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

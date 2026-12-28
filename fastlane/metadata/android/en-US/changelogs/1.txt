@@ -1,0 +1,5 @@
+First F-Droid release.
+
+* Stream and download files over Wi-Fi or hotspot
+* New design with light and dark themes
+* Android TV support

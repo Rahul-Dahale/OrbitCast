@@ -16,12 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.InsertDriveFile
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -42,9 +35,9 @@ import com.orbitcast.app.ui.art.EmptyArt
 import com.orbitcast.app.ui.client.LibraryTab
 import com.orbitcast.app.ui.client.LibraryViewModel
 import com.orbitcast.app.ui.client.Viewer
+import com.orbitcast.app.ui.components.categoryIcon
 import com.orbitcast.app.ui.theme.OrbitColors
 import com.orbitcast.app.ui.util.formatBytes
-import com.orbitcast.core.model.Category
 import com.orbitcast.core.model.SharedFile
 
 /** TV library: category menu on the left (focus selects), large file cards on the right. */
@@ -127,7 +120,7 @@ fun TvLibraryScreen(
 private fun TvFileCard(file: SharedFile, onClick: () -> Unit) {
     TvSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().height(150.dp)) {
         Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Icon(iconFor(file.category), contentDescription = null, tint = OrbitColors.Indigo, modifier = Modifier.size(40.dp))
+            Icon(categoryIcon(file.category), contentDescription = null, tint = OrbitColors.Indigo, modifier = Modifier.size(40.dp))
             Column {
                 Text(
                     file.name, color = OrbitColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -137,12 +130,4 @@ private fun TvFileCard(file: SharedFile, onClick: () -> Unit) {
             }
         }
     }
-}
-
-private fun iconFor(category: Category): ImageVector = when (category) {
-    Category.VIDEO -> Icons.Rounded.PlayCircle
-    Category.AUDIO -> Icons.Rounded.MusicNote
-    Category.IMAGE -> Icons.Rounded.Image
-    Category.DOCUMENT -> Icons.Rounded.Description
-    Category.OTHER -> Icons.Rounded.InsertDriveFile
 }

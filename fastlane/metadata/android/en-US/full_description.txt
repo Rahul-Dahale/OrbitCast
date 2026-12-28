@@ -1,0 +1,20 @@
+OrbitCast shares videos, music, photos and documents between your own devices over Wi-Fi or a phone hotspot. No internet connection and no account are needed.
+
+<b>One app, two roles</b>
+
+* <b>Host:</b> choose folders or files and start sharing.
+* <b>Client:</b> pick a Host from the list, type its address or scan its QR code, then stream or download.
+
+<b>Features</b>
+
+* Stream video and music without downloading first
+* View photos, PDF and text files
+* Download with pause and resume
+* Optional six-digit PIN
+* Light and dark themes
+* Android TV interface
+* Music browsing in Android Auto
+
+<b>Privacy</b>
+
+No ads, no trackers and no analytics. Files travel directly between your devices on the local network. The connection is plain HTTP and is not encrypted, so share only on networks you trust.

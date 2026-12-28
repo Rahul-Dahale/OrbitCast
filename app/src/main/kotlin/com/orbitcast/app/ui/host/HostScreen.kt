@@ -18,10 +18,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,7 +34,22 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.orbitcast.app.ui.theme.OrbitColors
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import com.orbitcast.app.ui.art.HostArt
+import com.orbitcast.app.ui.art.OrbitIcons
+import com.orbitcast.app.ui.components.BrandGradient
+import com.orbitcast.app.ui.components.GlassCard
+import com.orbitcast.app.ui.components.LocalBottomBarSpace
+import com.orbitcast.app.ui.components.ScreenHeader
+import com.orbitcast.app.ui.components.SecondaryButton
+import com.orbitcast.app.ui.theme.OrbitTheme
 import com.orbitcast.core.qr.QrGenerator
 
 /** Host dashboard: pick what to share, start the server, see the address, PIN, QR and clients. */
@@ -64,96 +76,115 @@ fun HostScreen(vm: HostViewModel = hiltViewModel()) {
         if (needsPermission) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else vm.start()
     }
 
+    val colors = OrbitTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("OrbitCast", style = MaterialTheme.typography.headlineLarge, color = OrbitColors.TextPrimary)
-        Text("Host mode", style = MaterialTheme.typography.titleMedium, color = OrbitColors.TextMuted)
+        ScreenHeader("Host", subtitle = "Share from this device")
 
-        Card {
-            Text(
-                if (ui.running) "Sharing is live" else "Server stopped",
-                style = MaterialTheme.typography.titleMedium,
-                color = if (ui.running) OrbitColors.Cyan else OrbitColors.TextMuted,
-            )
-            Text("${ui.fileCount} shared files", color = OrbitColors.TextPrimary)
-            Text("${ui.clients.size} connected clients", color = OrbitColors.TextPrimary)
-            ui.url?.let { Text(it, style = MaterialTheme.typography.titleLarge, color = OrbitColors.TextPrimary) }
-        }
-
-        Card {
+        // Status and the main action sit together on the brand card.
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(BrandGradient).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Require PIN", style = MaterialTheme.typography.titleMedium, color = OrbitColors.TextPrimary)
+                    Text(
+                        if (ui.running) "Sharing is live" else "Sharing is off",
+                        style = MaterialTheme.typography.headlineSmall, color = Color.White,
+                    )
+                    Text(
+                        ui.url ?: if (ui.running) "Waiting for a network" else "Start sharing to get an address",
+                        style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f),
+                    )
+                }
+                HostArt(Modifier.size(84.dp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Stat(ui.fileCount, if (ui.fileCount == 1) "file shared" else "files shared", Modifier.weight(1f))
+                Stat(ui.clients.size, if (ui.clients.size == 1) "device connected" else "devices connected", Modifier.weight(1f))
+            }
+            Box(
+                Modifier.fillMaxWidth().clip(CircleShape).background(Color.White)
+                    .clickable(role = Role.Button) { if (ui.running) vm.stop() else startServer() }
+                    .height(52.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (ui.running) "Stop sharing" else "Start sharing",
+                    style = MaterialTheme.typography.labelLarge, color = Color(0xFF3F2FB8),
+                )
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SecondaryButton("Add folder", { folderPicker.launch(null) }, Modifier.weight(1f), OrbitIcons.FolderPlus)
+            SecondaryButton("Add files", { filePicker.launch(arrayOf("*/*")) }, Modifier.weight(1f), OrbitIcons.FilePlus)
+        }
+
+        GlassCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Require PIN", style = MaterialTheme.typography.titleMedium, color = colors.ink)
                     Text(
                         if (ui.pinEnabled) "Only people with the PIN can browse or stream."
                         else "Anyone on this network can browse and stream.",
-                        color = OrbitColors.TextMuted, style = MaterialTheme.typography.bodySmall,
+                        color = colors.muted, style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 Switch(checked = ui.pinEnabled, onCheckedChange = vm::setPinEnabled)
             }
             if (ui.pinEnabled) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        ui.pin.chunked(3).joinToString(" "),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = OrbitColors.Cyan,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = vm::newPin) { Text("New PIN") }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ui.pin.forEach { digit ->
+                        Box(
+                            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(12.dp))
+                                .background(colors.accent.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(digit.toString(), style = MaterialTheme.typography.headlineSmall, color = colors.accent)
+                        }
+                    }
                 }
+                TextButton(onClick = vm::newPin) { Text("New PIN") }
             }
         }
 
         ui.qrPayload?.let { payload ->
             val qr = remember(payload) { QrGenerator.bitmap(payload).asImageBitmap() }
-            Card {
+            GlassCard {
                 Image(
                     bitmap = qr,
                     contentDescription = "QR code to join this host",
                     modifier = Modifier
-                        .size(220.dp)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .align(Alignment.CenterHorizontally)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color.White)
+                        .padding(8.dp)
+                        .size(208.dp),
                 )
                 Text(
                     if (ui.pinEnabled) "Scan from the Client app to join (includes the PIN)" else "Scan from the Client app to join",
-                    color = OrbitColors.TextMuted,
+                    color = colors.muted, style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = { folderPicker.launch(null) }) { Text("Add folder") }
-            OutlinedButton(onClick = { filePicker.launch(arrayOf("*/*")) }) { Text("Add files") }
-        }
-
-        if (ui.running) {
-            Button(
-                onClick = vm::stop,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = OrbitColors.Surface),
-            ) { Text("Stop server") }
-        } else {
-            Button(onClick = ::startServer, modifier = Modifier.fillMaxWidth()) { Text("Start server") }
-        }
+        Spacer(Modifier.height(LocalBottomBarSpace.current))
     }
 }
 
 @Composable
-private fun Card(content: @Composable () -> Unit) {
+private fun Stat(value: Int, label: String, modifier: Modifier) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(OrbitColors.Glass)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.Start,
-    ) { content() }
+        modifier.clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Text(value.toString(), style = MaterialTheme.typography.headlineSmall, color = Color.White)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
+    }
 }
