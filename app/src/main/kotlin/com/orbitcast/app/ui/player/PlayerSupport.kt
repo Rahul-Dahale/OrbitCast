@@ -80,7 +80,8 @@ class PlayerUiState(val player: Player) {
 fun rememberExoPlayer(queue: List<QueueItem>, startIndex: Int): ExoPlayer {
     val context = LocalContext.current
     val player = remember {
-        ExoPlayer.Builder(context, androidx.media3.exoplayer.DefaultRenderersFactory(context).setEnableDecoderFallback(true))
+        ExoPlayer.Builder(context, androidx.media3.exoplayer.DefaultRenderersFactory(context).setEnableDecoderFallback(true)
+            .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)

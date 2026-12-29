@@ -16,7 +16,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: ./gradlew test assembleRelease
+      - run: sh ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apk
+          path: app/build/outputs/apk/debug/*.apk
+      - run: sh ./gradlew test assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-release-apk

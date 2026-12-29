@@ -1,5 +1,6 @@
 package com.orbitcast.app.ui.tv
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -140,14 +141,19 @@ fun TvLibraryScreen(
 @Composable
 private fun TvFileCard(file: SharedFile, onClick: () -> Unit) {
     TvSurface(onClick = onClick, modifier = Modifier.fillMaxWidth().height(150.dp)) {
-        Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.SpaceBetween) {
+        Column(
+            Modifier.fillMaxSize()
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(OrbitColors.Indigo.copy(alpha = 0.28f), androidx.compose.ui.graphics.Color.Transparent)))
+                .padding(18.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
             Icon(categoryIcon(file.category), contentDescription = null, tint = OrbitColors.Indigo, modifier = Modifier.size(40.dp))
             Column {
                 Text(
                     file.name, color = OrbitColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleSmall,
                 )
-                Text(formatBytes(file.size), color = OrbitColors.TextMuted, style = MaterialTheme.typography.bodySmall)
+                Text(file.name.substringAfterLast('.', "file").uppercase() + "  |  " + formatBytes(file.size), color = OrbitColors.TextMuted, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
