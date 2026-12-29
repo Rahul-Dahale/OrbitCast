@@ -27,11 +27,15 @@ fun TvNav() {
             TvLibraryScreen(
                 onOpenPlayer = { nav.navigate(TvRoute.PLAYER) },
                 onOpenImage = { nav.navigate(TvRoute.IMAGE) },
+                onDownloads = { nav.navigate("tv_downloads") },
+                onSettings = { nav.navigate("tv_settings") },
                 onDisconnect = {
                     nav.navigate(TvRoute.CONNECT) { popUpTo(TvRoute.LIBRARY) { inclusive = true } }
                 },
             )
         }
+        composable("tv_downloads") { TvDownloadsScreen(onBack = { nav.popBackStack() }) }
+        composable("tv_settings") { TvSettingsScreen(onBack = { nav.popBackStack() }) }
         composable(TvRoute.PLAYER) { TvPlayerScreen(onBack = { nav.popBackStack() }) }
         composable(TvRoute.IMAGE) { ImageViewerScreen(onBack = { nav.popBackStack() }) }
     }

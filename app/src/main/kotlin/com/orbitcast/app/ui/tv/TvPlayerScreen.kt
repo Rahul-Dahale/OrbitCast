@@ -89,9 +89,11 @@ fun TvPlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
 
     BackHandler(onBack = onBack)
     var settings by remember { mutableStateOf(false) }
-    var fill by remember { mutableStateOf(false) }
+    val video = com.orbitcast.app.ui.player.rememberVideoSettings()
     val enhancer = com.orbitcast.app.ui.player.rememberEnhancer(player)
-    if (settings) com.orbitcast.app.ui.player.PlayerSettings(player, enhancer, fill, { fill = it }) { settings = false }
+    if (settings) com.orbitcast.app.ui.player.PlayerPanel(
+        com.orbitcast.app.ui.player.PanelTab.PICTURE, player, enhancer, if (isAudio) null else video,
+    ) { settings = false }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     LaunchedEffect(overlay, tick, ui.isPlaying) {
         if (overlay && ui.isPlaying) {
@@ -178,21 +180,7 @@ fun TvPlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                 AudioArt(ui.isPlaying, ui.title, Modifier.fillMaxSize())
             }
         } else {
-            AndroidView(
-                factory = { ctx ->
-                    PlayerView(ctx).apply {
-                        useController = false
-                        this.player = player
-                        keepScreenOn = true
-                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                        setShutterBackgroundColor(android.graphics.Color.BLACK)
-                    }
-                },
-                update = {
-                    it.resizeMode = if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+            com.orbitcast.app.ui.player.VideoSurface(player, video, Modifier.align(Alignment.Center))
         }
 
         if (ui.buffering && !ui.ended && ui.error == null) {
@@ -264,7 +252,7 @@ fun TvPlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                     modifier = Modifier.height(36.dp),
                 )
                 Text(
-                    "◀ ▶ seek    OK play / pause    ▲ audio, subtitles, speed    Back exit",
+                    "◀ ▶ seek    OK play / pause    ▲ picture, screen, audio, speed    Back exit",
                     color = Color.White.copy(alpha = 0.6f),
                     style = MaterialTheme.typography.bodySmall,
                 )

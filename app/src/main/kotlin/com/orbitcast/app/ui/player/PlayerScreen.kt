@@ -1,6 +1,11 @@
 package com.orbitcast.app.ui.player
 
 import android.content.Context
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.media3.exoplayer.ExoPlayer
+import com.orbitcast.app.ui.art.OrbitIcons
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.view.WindowManager
@@ -119,15 +124,16 @@ fun PlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
 
     var controlsVisible by remember { mutableStateOf(true) }
     var interaction by remember { mutableIntStateOf(0) }
-    var fill by remember { mutableStateOf(false) }
+    val video = rememberVideoSettings()
+    var panel by remember { mutableStateOf<PanelTab?>(null) }
+    var locked by remember { mutableStateOf(false) }
     var landscape by remember { mutableStateOf(!isAudio) }
     var scrub by remember { mutableStateOf<Float?>(null) }
     var hud by remember { mutableStateOf<Hud?>(null) }
 
     BackHandler(onBack = onBack)
-    var settings by remember { mutableStateOf(false) }
     val enhancer = rememberEnhancer(player)
-    if (settings) PlayerSettings(player, enhancer, fill, { fill = it }) { settings = false }
+    panel?.let { PlayerPanel(it, player, enhancer, if (isAudio) null else video) { panel = null } }
 
     // Videos go fullscreen + landscape; everything is restored on exit.
     DisposableEffect(isAudio) {
@@ -173,20 +179,7 @@ fun PlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                 AudioArt(ui.isPlaying, ui.title, Modifier.fillMaxSize())
             }
         } else {
-            AndroidView(
-                factory = { ctx ->
-                    PlayerView(ctx).apply {
-                        useController = false
-                        this.player = player
-                        keepScreenOn = true
-                        setShutterBackgroundColor(android.graphics.Color.BLACK)
-                    }
-                },
-                update = {
-                    it.resizeMode = if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+            VideoSurface(player, video, Modifier.align(Alignment.Center))
         }
 
         // Gesture layer
@@ -253,15 +246,15 @@ fun PlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
             }
         }
 
-        AnimatedVisibility(controlsVisible, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(controlsVisible && !locked && panel == null, enter = fadeIn(), exit = fadeOut()) {
             Controls(
                 ui = ui,
                 player = player,
                 isAudio = isAudio,
                 scrub = scrub,
-                fill = fill,
                 onBack = onBack,
-                onToggleFill = { fill = !fill; interaction++ },
+                onPanel = { panel = it },
+                onLock = { locked = true },
                 onRotate = {
                     landscape = !landscape
                     activity?.requestedOrientation =
@@ -270,8 +263,18 @@ fun PlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                 },
                 onScrub = { scrub = it },
                 onInteract = { interaction++ },
-                onSettings = { settings = true },
             )
+        }
+
+        // Screen lock: swallows taps and swipes until unlocked.
+        if (locked) {
+            Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
+                IconButton(
+                    onClick = { locked = false; controlsVisible = true },
+                    modifier = Modifier.align(Alignment.CenterStart).padding(24.dp).size(56.dp)
+                        .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.5f)),
+                ) { Icon(OrbitIcons.Lock, "Unlock controls", tint = OrbitColors.Cyan) }
+            }
         }
     }
 }
@@ -282,15 +285,13 @@ private fun Controls(
     player: Player,
     isAudio: Boolean,
     scrub: Float?,
-    fill: Boolean,
     onBack: () -> Unit,
-    onToggleFill: () -> Unit,
+    onPanel: (PanelTab) -> Unit,
+    onLock: () -> Unit,
     onRotate: () -> Unit,
     onScrub: (Float?) -> Unit,
     onInteract: () -> Unit,
-    onSettings: () -> Unit,
 ) {
-    var speedMenu by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
         Box(
@@ -308,7 +309,15 @@ private fun Controls(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White) }
-            Text(ui.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ui.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            // What the file really contains: resolution and codec.
+            (player as? ExoPlayer)?.videoFormat?.takeIf { it.height > 0 }?.let {
+                Text(
+                    "${minOf(it.width, it.height)}p ${it.sampleMimeType?.substringAfter('/')?.uppercase().orEmpty()}",
+                    color = Color.White, style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(OrbitColors.Indigo).padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
         }
 
         // Centre transport
@@ -360,29 +369,27 @@ private fun Controls(
                 onSeek = { player.seekTo(it); onInteract() },
                 onScrub = onScrub,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box {
-                    TextButton(onClick = { speedMenu = true; onInteract() }) {
-                        Text("${ui.speed}x", color = Color.White)
-                    }
-                    DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
-                        speeds.forEach { s ->
-                            DropdownMenuItem(
-                                text = { Text("${s}x") },
-                                onClick = { player.setPlaybackSpeed(s); speedMenu = false },
-                            )
-                        }
-                    }
-                }
-                Box(Modifier.weight(1f))
-                TextButton(onClick = onSettings) { Text("Audio & subtitles", color = Color.White) }
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 if (!isAudio) {
-                    IconButton(onClick = onToggleFill) {
-                        Icon(Icons.Rounded.AspectRatio, if (fill) "Fit to screen" else "Fill screen", tint = if (fill) OrbitColors.Cyan else Color.White)
-                    }
-                    IconButton(onClick = onRotate) { Icon(Icons.Rounded.ScreenRotation, "Rotate", tint = Color.White) }
+                    Pill(OrbitIcons.Tune, "Picture") { onPanel(PanelTab.PICTURE) }
+                    Pill(OrbitIcons.Ratio, "Screen") { onPanel(PanelTab.SCREEN) }
                 }
+                Pill(OrbitIcons.Speaker, "Audio") { onPanel(PanelTab.AUDIO) }
+                Pill(OrbitIcons.Gauge, "${ui.speed}x") { onPanel(PanelTab.SPEED) }
+                Pill(OrbitIcons.Lock, "Lock", onLock)
+                if (!isAudio) Pill(OrbitIcons.Rotate, "Rotate", onRotate)
             }
         }
+    }
+}
+
+@Composable
+private fun Pill(icon: ImageVector, label: String, onClick: () -> Unit) {
+    TextButton(onClick, Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f))) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Text(label, color = Color.White, modifier = Modifier.padding(start = 8.dp))
     }
 }

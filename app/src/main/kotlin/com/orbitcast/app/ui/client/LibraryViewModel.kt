@@ -71,6 +71,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     val downloads = downloader.items
+    val usesDefaultFolder get() = downloader.location.value.value == null
 
     fun select(tab: LibraryTab) = _ui.update { it.copy(tab = tab) }
 

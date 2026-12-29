@@ -8,6 +8,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.orbitcast.app.ui.client.LocationSettings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +44,7 @@ fun AboutScreen() {
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        ScreenHeader("About", subtitle = "OrbitCast ${BuildConfig.VERSION_NAME}")
+        ScreenHeader("Settings", subtitle = "OrbitCast ${BuildConfig.VERSION_NAME}")
 
         GlassCard {
             Text("Appearance", style = MaterialTheme.typography.titleMedium, color = colors.ink)
@@ -62,6 +64,11 @@ fun AboutScreen() {
                     }
                 }
             }
+        }
+
+        GlassCard {
+            Text("Download location", style = MaterialTheme.typography.titleMedium, color = colors.ink)
+            LocationSettings { text, onClick -> TextButton(onClick = onClick) { Text(text) } }
         }
 
         Guide(OrbitIcons.Host, "Host", "1. Add a folder or files\n2. Start sharing\n3. Show the PIN or QR code")

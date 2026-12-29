@@ -42,6 +42,30 @@
 
 <div align="center"><img src="docs/demo.gif" width="300" alt="Animated walkthrough of OrbitCast"/></div>
 
+## 📱 Screenshots
+
+### Dark mode
+
+| Home | Host | Find a Host |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/home-dark.png" width="250" alt="Home, dark"/> | <img src="docs/screenshots/host-dark.png" width="250" alt="Host sharing, dark"/> | <img src="docs/screenshots/connect-dark.png" width="250" alt="Find a Host, dark"/> |
+
+| Library | Downloads | About |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/library-dark.png" width="250" alt="Library, dark"/> | <img src="docs/screenshots/downloads-dark.png" width="250" alt="Downloads, dark"/> | <img src="docs/screenshots/about-dark.png" width="250" alt="About, dark"/> |
+
+### Light mode
+
+| Home | Host | Find a Host |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/home-light.png" width="250" alt="Home, light"/> | <img src="docs/screenshots/host-light.png" width="250" alt="Host sharing, light"/> | <img src="docs/screenshots/connect-light.png" width="250" alt="Find a Host, light"/> |
+
+| Library | Downloads | QR code |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/library-light.png" width="250" alt="Library, light"/> | <img src="docs/screenshots/downloads-light.png" width="250" alt="Downloads, light"/> | <img src="docs/screenshots/host-qr-light.png" width="250" alt="Host QR code, light"/> |
+
+<sub>Design previews with sample data, rendered from the app's colours and icons. They are not device captures.</sub>
+
 <img src="docs/divider.svg" alt="" width="100%"/>
 
 ## 🚀 How to use

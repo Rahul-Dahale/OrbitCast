@@ -25,6 +25,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +62,8 @@ import com.orbitcast.core.qr.QrGenerator
 fun HostScreen(vm: HostViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val files by vm.files.collectAsStateWithLifecycle()
+    var shown by remember { mutableStateOf(20) }
 
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let(vm::addFolder)
@@ -125,6 +132,20 @@ fun HostScreen(vm: HostViewModel = hiltViewModel()) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton("Add folder", { folderPicker.launch(null) }, Modifier.weight(1f), OrbitIcons.FolderPlus)
             SecondaryButton("Add files", { filePicker.launch(arrayOf("*/*")) }, Modifier.weight(1f), OrbitIcons.FilePlus)
+        }
+
+        if (files.isNotEmpty()) GlassCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Shared files (${files.size})", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = colors.ink)
+                TextButton(onClick = vm::removeAll) { Text("Remove all") }
+            }
+            files.take(shown).forEach { file ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(file.name, Modifier.weight(1f), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    IconButton(onClick = { vm.remove(file.id) }) { Icon(OrbitIcons.Close, "Stop sharing ${file.name}", tint = colors.muted) }
+                }
+            }
+            if (files.size > shown) TextButton(onClick = { shown += 50 }) { Text("Show more") }
         }
 
         GlassCard {

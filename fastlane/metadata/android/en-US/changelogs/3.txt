@@ -1,0 +1,1 @@
+Stop sharing individual files or all of them. Pause, resume and cancel downloads from the app or notification. New progress bar. Choose where downloads are saved, on phone and TV. Fixes corrupted files after resume.

@@ -68,6 +68,10 @@ class HostViewModel @Inject constructor(
         viewModelScope.launch { library.rescan() }
     }
 
+    val files = library.files
+    fun remove(id: String) = library.remove(id)
+    fun removeAll() = library.removeAll()
+
     fun addFolder(uri: Uri) = persistAndAdd(uri) { store.addTree(uri) }
 
     fun addFiles(uris: List<Uri>) = uris.forEach { u -> persistAndAdd(u) { store.addFile(u) } }

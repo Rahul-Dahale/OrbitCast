@@ -1,6 +1,8 @@
 package com.orbitcast.app.ui.tv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +49,8 @@ fun TvLibraryScreen(
     onOpenPlayer: () -> Unit,
     onOpenImage: () -> Unit,
     onDisconnect: () -> Unit,
+    onDownloads: () -> Unit,
+    onSettings: () -> Unit,
     vm: LibraryViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -58,7 +62,7 @@ fun TvLibraryScreen(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
     ) { ok -> saving = ok }
     fun toggleSaving() {
-        val needed = android.os.Build.VERSION.SDK_INT < 29 && context.checkSelfPermission(
+        val needed = android.os.Build.VERSION.SDK_INT < 29 && vm.usesDefaultFolder && context.checkSelfPermission(
             android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
         ) != android.content.pm.PackageManager.PERMISSION_GRANTED
         if (needed) permission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) else saving = !saving
@@ -68,7 +72,7 @@ fun TvLibraryScreen(
         Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(40.dp),
     ) {
-        Column(Modifier.width(250.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.width(250.dp).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 ui.serverName.ifBlank { "Host" }, style = MaterialTheme.typography.headlineSmall,
                 color = OrbitColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -84,7 +88,12 @@ fun TvLibraryScreen(
                     Text(tab.label, color = OrbitColors.TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp))
                 }
             }
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(6.dp))
+            listOf("Downloads" to onDownloads, "Settings" to onSettings).forEach { (label, open) ->
+                TvSurface(onClick = open, modifier = Modifier.fillMaxWidth()) {
+                    Text(label, color = OrbitColors.TextPrimary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+                }
+            }
             TvSurface(onClick = { toggleSaving() }, selected = saving, modifier = Modifier.fillMaxWidth()) {
                 Text(if (saving) "Download mode: on" else "Download to TV", color = OrbitColors.TextPrimary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
             }
@@ -126,7 +135,7 @@ fun TvLibraryScreen(
                 }
             }
             val status = downloads.lastOrNull()?.let { d ->
-                "${d.name}: ${d.status.name.lowercase()} ${(d.fraction * 100).toInt()}% · Downloads/OrbitCast"
+                "${d.name}: ${d.status.name.lowercase()} ${(d.fraction * 100).toInt()}%"
             }
             (message ?: status)?.let {
                 Text(

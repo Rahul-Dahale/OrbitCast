@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import com.orbitcast.app.ui.components.DownloadProgress
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,10 +42,11 @@ import com.orbitcast.core.client.DownloadStatus
 fun DownloadsScreen(vm: DownloadsViewModel = hiltViewModel()) {
     val items by vm.items.collectAsStateWithLifecycle()
     val colors = OrbitTheme.colors
+    val location by vm.location.collectAsStateWithLifecycle()
     val barSpace = LocalBottomBarSpace.current
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        ScreenHeader("Downloads", Modifier.padding(horizontal = 20.dp, vertical = 12.dp), subtitle = "Saved to Downloads/OrbitCast")
+        ScreenHeader("Downloads", Modifier.padding(horizontal = 20.dp, vertical = 12.dp), subtitle = "Saved to ${vm.label(location)}")
         if (items.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(bottom = barSpace), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -97,12 +98,7 @@ private fun DownloadRow(
         }
 
         if (item.status == DownloadStatus.RUNNING || item.status == DownloadStatus.PAUSED) {
-            LinearProgressIndicator(
-                progress = { item.fraction },
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.signal,
-                trackColor = colors.border,
-            )
+            DownloadProgress(item, colors.ink)
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {

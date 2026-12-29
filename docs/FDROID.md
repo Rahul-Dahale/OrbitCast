@@ -43,9 +43,9 @@ adb pull /sdcard/1.png fastlane/metadata/android/en-US/images/phoneScreenshots/1
 Push everything to `https://github.com/Rahul-Dahale/OrbitCast`, wait for the **Build** action to pass, then:
 
 ```bash
-git tag -a v1.0.0 -m "OrbitCast 1.0.0"
-git push origin v1.0.0
-git rev-parse v1.0.0^{commit}      # prints the full commit hash
+git tag -a v1.2.0 -m "OrbitCast 1.2.0"
+git push origin v1.2.0
+git rev-parse v1.2.0^{commit}      # prints the full commit hash
 ```
 
 Paste that hash into `commit:` in `fdroid/io.github.rahul_dahale.orbitcast.yml`.
@@ -82,7 +82,7 @@ The recipe watches your tags, so you don't need another merge request for ordina
 ```bash
 keytool -genkeypair -v -keystore orbitcast.jks -alias orbitcast -keyalg RSA -keysize 4096 -validity 10000
 # apksigner is in the Android SDK under build-tools/<version>/
-apksigner sign --ks orbitcast.jks --out OrbitCast-1.0.0.apk app/build/outputs/apk/release/app-release-unsigned.apk
+apksigner sign --ks orbitcast.jks --out OrbitCast-1.2.0.apk app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
 Keep `orbitcast.jks` and its password backed up and out of Git: without them you can't ship updates. F-Droid signs with its own key, so someone who installed one version must uninstall before switching to the other.

@@ -33,14 +33,34 @@ class SafFileRepository(
 
     private val _count = MutableStateFlow(0)
     val count: StateFlow<Int> = _count
+    private val _files = MutableStateFlow<List<SharedFile>>(emptyList())
+    val files: StateFlow<List<SharedFile>> = _files
+
+    /** Stops sharing one file at once, even while the server runs. The file itself is not deleted. */
+    fun remove(id: String) {
+        val entry = entries[id] ?: return
+        if (entry.uri in store.files()) store.remove(entry.uri) else store.hide(entry.uri)
+        publish(entries - id)
+    }
+
+    fun removeAll() {
+        store.clear()
+        publish(emptyMap())
+    }
+
+    private fun publish(next: Map<String, Entry>) {
+        entries = next
+        _files.value = next.values.map { it.meta }.sortedBy { it.name.lowercase() }
+        _count.value = next.size
+    }
 
     /** Re-reads every picked folder/file. Call after the selection changes or before starting the server. */
     suspend fun rescan() = withContext(Dispatchers.IO) {
         val out = LinkedHashMap<String, Entry>()
         store.trees().forEach { runCatching { walk(it, DocumentsContract.getTreeDocumentId(it), 0, out) } }
         store.files().forEach { runCatching { addSingle(it, out) } }
-        entries = out
-        _count.value = out.size
+        val hidden = store.hidden()
+        publish(out.filterValues { it.uri.toString() !in hidden })
     }
 
     override fun snapshot(): List<SharedFile> = entries.values.map { it.meta }

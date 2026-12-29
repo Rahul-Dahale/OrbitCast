@@ -41,6 +41,13 @@ object OrbitIcons {
     val Sun = line("Sun", "M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 2.500v2 M12 19.500v2 M2.500 12h2 M19.500 12h2 M5.300 5.300l1.400 1.400 M17.300 17.300l1.400 1.400 M5.300 18.700l1.400-1.400 M17.300 6.700l1.400-1.400")
     val Moon = line("Moon", "M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z")
 
+    val Tune = line("Tune", "M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4")
+    val Ratio = line("Ratio", "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M7 11V9h3 M17 13v2h-3")
+    val Speaker = line("Speaker", "M4 9.5h3.500L12 5.500v13l-4.500-4H4z M15.500 9a4 4 0 0 1 0 6 M18 6.500a8 8 0 0 1 0 11")
+    val Gauge = line("Gauge", "M4 18a9 9 0 1 1 16 0 M12 14l4-4")
+    val Lock = line("Lock", "M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z M8 11V8a4 4 0 0 1 8 0v3")
+    val Rotate = line("Rotate", "M8 4h8a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M3 9v6 M21 9v6")
+
     private fun line(name: String, data: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
             .addPath(

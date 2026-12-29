@@ -89,7 +89,7 @@ fun AppNav(vm: NavViewModel = hiltViewModel()) {
             "Downloads", OrbitIcons.Download, route == Route.DOWNLOADS,
             badge = downloads.any { it.status == DownloadStatus.RUNNING },
         ) { openTab(Route.DOWNLOADS) },
-        NavItem("About", OrbitIcons.Info, route == Route.ABOUT) { openTab(Route.ABOUT) },
+        NavItem("Settings", OrbitIcons.Info, route == Route.ABOUT) { openTab(Route.ABOUT) },
     )
 
     val backdrop = rememberGraphicsLayer()
