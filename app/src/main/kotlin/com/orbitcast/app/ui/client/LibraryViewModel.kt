@@ -70,6 +70,8 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    val downloads = downloader.items
+
     fun select(tab: LibraryTab) = _ui.update { it.copy(tab = tab) }
 
     fun download(file: SharedFile) {

@@ -1,0 +1,1 @@
+Sound modes, audio and subtitle selection, TV downloads, logo splash screen, playback auto-retry.

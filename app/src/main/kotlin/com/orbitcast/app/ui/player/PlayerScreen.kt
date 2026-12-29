@@ -125,6 +125,9 @@ fun PlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
     var hud by remember { mutableStateOf<Hud?>(null) }
 
     BackHandler(onBack = onBack)
+    var settings by remember { mutableStateOf(false) }
+    val enhancer = rememberEnhancer(player)
+    if (settings) PlayerSettings(player, enhancer, fill, { fill = it }) { settings = false }
 
     // Videos go fullscreen + landscape; everything is restored on exit.
     DisposableEffect(isAudio) {
@@ -267,6 +270,7 @@ fun PlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                 },
                 onScrub = { scrub = it },
                 onInteract = { interaction++ },
+                onSettings = { settings = true },
             )
         }
     }
@@ -284,6 +288,7 @@ private fun Controls(
     onRotate: () -> Unit,
     onScrub: (Float?) -> Unit,
     onInteract: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     var speedMenu by remember { mutableStateOf(false) }
 
@@ -370,6 +375,7 @@ private fun Controls(
                     }
                 }
                 Box(Modifier.weight(1f))
+                TextButton(onClick = onSettings) { Text("Audio & subtitles", color = Color.White) }
                 if (!isAudio) {
                     IconButton(onClick = onToggleFill) {
                         Icon(Icons.Rounded.AspectRatio, if (fill) "Fit to screen" else "Fill screen", tint = if (fill) OrbitColors.Cyan else Color.White)

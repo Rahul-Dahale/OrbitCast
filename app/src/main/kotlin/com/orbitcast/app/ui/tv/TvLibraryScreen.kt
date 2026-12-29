@@ -50,6 +50,18 @@ fun TvLibraryScreen(
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var message by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    val downloads by vm.downloads.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val permission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { ok -> saving = ok }
+    fun toggleSaving() {
+        val needed = android.os.Build.VERSION.SDK_INT < 29 && context.checkSelfPermission(
+            android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+        ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (needed) permission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) else saving = !saving
+    }
 
     Row(
         Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 32.dp),
@@ -72,6 +84,9 @@ fun TvLibraryScreen(
                 }
             }
             Spacer(Modifier.weight(1f))
+            TvSurface(onClick = { toggleSaving() }, selected = saving, modifier = Modifier.fillMaxWidth()) {
+                Text(if (saving) "Download mode: on" else "Download to TV", color = OrbitColors.TextPrimary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            }
             TvSurface(onClick = vm::refresh, modifier = Modifier.fillMaxWidth()) {
                 Text("Refresh", color = OrbitColors.TextPrimary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
             }
@@ -97,7 +112,10 @@ fun TvLibraryScreen(
                 ) {
                     items(visible, key = { it.id }) { file ->
                         TvFileCard(file) {
-                            when (vm.open(file)) {
+                            if (saving) {
+                                vm.download(file)
+                                message = null
+                            } else when (vm.open(file)) {
                                 Viewer.PLAYER -> onOpenPlayer()
                                 Viewer.IMAGE -> onOpenImage()
                                 Viewer.DOCUMENT, Viewer.NONE -> message = "${file.name} can't be opened on TV yet."
@@ -106,7 +124,10 @@ fun TvLibraryScreen(
                     }
                 }
             }
-            message?.let {
+            val status = downloads.lastOrNull()?.let { d ->
+                "${d.name}: ${d.status.name.lowercase()} ${(d.fraction * 100).toInt()}% · Downloads/OrbitCast"
+            }
+            (message ?: status)?.let {
                 Text(
                     it, color = OrbitColors.Cyan,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),

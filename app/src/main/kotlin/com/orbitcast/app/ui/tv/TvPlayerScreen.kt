@@ -88,6 +88,10 @@ fun TvPlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
     val focus = remember { FocusRequester() }
 
     BackHandler(onBack = onBack)
+    var settings by remember { mutableStateOf(false) }
+    var fill by remember { mutableStateOf(false) }
+    val enhancer = com.orbitcast.app.ui.player.rememberEnhancer(player)
+    if (settings) com.orbitcast.app.ui.player.PlayerSettings(player, enhancer, fill, { fill = it }) { settings = false }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     LaunchedEffect(overlay, tick, ui.isPlaying) {
         if (overlay && ui.isPlaying) {
@@ -126,7 +130,9 @@ fun TvPlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                     Key.DirectionCenter, Key.Enter, Key.MediaPlayPause, Key.Spacebar -> {
                         lastSeekKey = null
                         seekStreak = 0
-                        if (ui.ended) {
+                        if (ui.error != null) {
+                            player.prepare()
+                        } else if (ui.ended) {
                             player.seekTo(0)
                             player.play()
                         } else if (ui.isPlaying) {
@@ -152,7 +158,8 @@ fun TvPlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                     }
                     Key.MediaNext -> { player.seekToNextMediaItem(); true }
                     Key.MediaPrevious -> { player.seekToPreviousMediaItem(); true }
-                    Key.DirectionUp, Key.DirectionDown -> true // just reveal the overlay
+                    Key.DirectionUp, Key.Menu -> { settings = true; true }
+                    Key.DirectionDown -> true // just reveal the overlay
                     else -> false
                 }
                 if (handled) {
@@ -180,6 +187,9 @@ fun TvPlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                         resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                         setShutterBackgroundColor(android.graphics.Color.BLACK)
                     }
+                },
+                update = {
+                    it.resizeMode = if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
                 },
                 modifier = Modifier.fillMaxSize(),
             )
@@ -254,7 +264,7 @@ fun TvPlayerScreen(onBack: () -> Unit, vm: ViewerViewModel = hiltViewModel()) {
                     modifier = Modifier.height(36.dp),
                 )
                 Text(
-                    "◀ ▶ seek    OK play / pause    Back exit",
+                    "◀ ▶ seek    OK play / pause    ▲ audio, subtitles, speed    Back exit",
                     color = Color.White.copy(alpha = 0.6f),
                     style = MaterialTheme.typography.bodySmall,
                 )

@@ -80,7 +80,7 @@ class PlayerUiState(val player: Player) {
 fun rememberExoPlayer(queue: List<QueueItem>, startIndex: Int): ExoPlayer {
     val context = LocalContext.current
     val player = remember {
-        ExoPlayer.Builder(context)
+        ExoPlayer.Builder(context, androidx.media3.exoplayer.DefaultRenderersFactory(context).setEnableDecoderFallback(true))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -101,6 +101,16 @@ fun rememberExoPlayer(queue: List<QueueItem>, startIndex: Int): ExoPlayer {
                     startIndex.coerceIn(0, (queue.size - 1).coerceAtLeast(0)),
                     0L,
                 )
+                // Self-repair: retry dropped network reads up to three times.
+                addListener(object : Player.Listener {
+                    var retries = 0
+                    override fun onPlayerError(error: PlaybackException) {
+                        if (error.errorCode in 2000..2999 && retries++ < 3) prepare()
+                    }
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        if (playbackState == Player.STATE_READY) retries = 0
+                    }
+                })
                 prepare()
                 playWhenReady = true
             }
