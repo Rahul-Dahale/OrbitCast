@@ -1,6 +1,7 @@
 package com.orbitcast.app.ui.player
 
 import android.content.Context
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -308,7 +309,7 @@ private fun Controls(
             Modifier.align(Alignment.TopStart).fillMaxWidth().then(if (isAudio) Modifier.statusBarsPadding() else Modifier).padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White) }
+            IconButton(onClick = onBack, Modifier.glass(CircleShape)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White) }
             Text(ui.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             // What the file really contains: resolution and codec.
             (player as? ExoPlayer)?.videoFormat?.takeIf { it.height > 0 }?.let {
@@ -323,11 +324,11 @@ private fun Controls(
         // Centre transport
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             if (ui.hasPrevious) {
-                IconButton(onClick = { player.seekToPreviousMediaItem(); onInteract() }, Modifier.size(56.dp)) {
+                IconButton(onClick = { player.seekToPreviousMediaItem(); onInteract() }, Modifier.size(56.dp).glass(CircleShape)) {
                     Icon(Icons.Rounded.SkipPrevious, "Previous", tint = Color.White, modifier = Modifier.size(36.dp))
                 }
             }
-            IconButton(onClick = { player.seekByMs(-10_000); onInteract() }, Modifier.size(56.dp)) {
+            IconButton(onClick = { player.seekByMs(-10_000); onInteract() }, Modifier.size(56.dp).glass(CircleShape)) {
                 Icon(Icons.Rounded.Replay10, "Back 10 seconds", tint = Color.White, modifier = Modifier.size(40.dp))
             }
             IconButton(
@@ -339,7 +340,7 @@ private fun Controls(
                     }
                     onInteract()
                 },
-                modifier = Modifier.size(76.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.16f)),
+                modifier = Modifier.size(76.dp).glass(CircleShape),
             ) {
                 Icon(
                     when { ui.ended -> Icons.Rounded.Replay; ui.isPlaying -> Icons.Rounded.Pause; else -> Icons.Rounded.PlayArrow },
@@ -347,18 +348,18 @@ private fun Controls(
                     tint = Color.White, modifier = Modifier.size(50.dp),
                 )
             }
-            IconButton(onClick = { player.seekByMs(10_000); onInteract() }, Modifier.size(56.dp)) {
+            IconButton(onClick = { player.seekByMs(10_000); onInteract() }, Modifier.size(56.dp).glass(CircleShape)) {
                 Icon(Icons.Rounded.Forward10, "Forward 10 seconds", tint = Color.White, modifier = Modifier.size(40.dp))
             }
             if (ui.hasNext) {
-                IconButton(onClick = { player.seekToNextMediaItem(); onInteract() }, Modifier.size(56.dp)) {
+                IconButton(onClick = { player.seekToNextMediaItem(); onInteract() }, Modifier.size(56.dp).glass(CircleShape)) {
                     Icon(Icons.Rounded.SkipNext, "Next", tint = Color.White, modifier = Modifier.size(36.dp))
                 }
             }
         }
 
         // Bottom bar
-        Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).glass(RoundedCornerShape(24.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) {
             val shown = scrub?.let { (it * ui.duration).toLong() } ?: ui.position
             Text(
                 "${formatTime(shown)} / ${formatTime(ui.duration)}",
@@ -388,7 +389,7 @@ private fun Controls(
 
 @Composable
 private fun Pill(icon: ImageVector, label: String, onClick: () -> Unit) {
-    TextButton(onClick, Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f))) {
+    TextButton(onClick, Modifier.glass(CircleShape)) {
         Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
         Text(label, color = Color.White, modifier = Modifier.padding(start = 8.dp))
     }

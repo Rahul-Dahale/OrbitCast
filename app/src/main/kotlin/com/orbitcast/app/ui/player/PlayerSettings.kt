@@ -11,7 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.window.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.orbitcast.app.ui.art.OrbitIcons
@@ -42,22 +42,25 @@ class AudioEnhancer(private val session: Int) {
     var bass by mutableFloatStateOf(0f)
         private set
 
+    var unsupported by mutableStateOf(false)
+        private set
+
     fun volumeBoost(v: Float) {
-        runCatching {
+        boost = v
+        unsupported = runCatching {
             val e = loud ?: LoudnessEnhancer(session).also { loud = it }
             e.setTargetGain((v * 1200).toInt())
             e.enabled = v > 0f
-            boost = v
-        }
+        }.isFailure
     }
 
     fun bassBoost(v: Float) {
-        runCatching {
+        bass = v
+        unsupported = runCatching {
             val e = bassFx ?: BassBoost(0, session).also { bassFx = it }
             e.setStrength((v * 1000).toInt().toShort())
             e.enabled = v > 0f
-            bass = v
-        }
+        }.isFailure
     }
 
     fun apply(m: SoundMode) {
@@ -124,14 +127,14 @@ fun PlayerPanel(start: PanelTab, player: Player, enhancer: AudioEnhancer?, video
     fun params() = player.trackSelectionParameters.buildUpon()
 
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setDimAmount(0f) }
-        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onDismiss() } }, contentAlignment = Alignment.CenterEnd) {
+        val blur = glassWindow()
+        val shape = RoundedCornerShape(28.dp)
+        val width = minOf(360, LocalConfiguration.current.screenWidthDp - 32).dp
             Column(
-                Modifier.fillMaxHeight().widthIn(max = 360.dp).fillMaxWidth()
-                    .background(OrbitColors.Obsidian.copy(alpha = 0.92f))
-                    .pointerInput(Unit) { detectTapGestures { } }
-                    .verticalScroll(rememberScrollState()).padding(18.dp),
+                Modifier.width(width).fillMaxHeight(0.94f).clip(shape)
+                    .background(OrbitColors.Obsidian.copy(alpha = if (blur) 0.45f else 0.82f))
+                    .glass(shape)
+                    .verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -146,10 +149,10 @@ fun PlayerPanel(start: PanelTab, player: Player, enhancer: AudioEnhancer?, video
                     PanelTab.PICTURE -> video?.let { v ->
                         Head("Picture mode")
                         Choices { Preset.entries.forEach { p -> Chip(v.isUsing(p), { v.use(p) }) { Label(p.label) } } }
-                        Level("Brightness", v.brightness, -0.25f..0.25f) { v.brightness = it }
-                        Level("Contrast", v.contrast, 0.5f..1.5f) { v.contrast = it }
-                        Level("Saturation", v.saturation, 0f..2f) { v.saturation = it }
-                        Level("Warmth", v.warmth, -0.2f..0.2f) { v.warmth = it }
+                        GlassSlider("Brightness", v.brightness, -0.25f..0.25f, 0f) { v.brightness = it }
+                        GlassSlider("Contrast", v.contrast, 0.5f..1.5f, 1f) { v.contrast = it }
+                        GlassSlider("Saturation", v.saturation, 0f..2f, 1f) { v.saturation = it }
+                        GlassSlider("Warmth", v.warmth, -0.2f..0.2f, 0f) { v.warmth = it }
                     }
                     PanelTab.SCREEN -> video?.let { v ->
                         Head("Screen ratio")
@@ -169,8 +172,9 @@ fun PlayerPanel(start: PanelTab, player: Player, enhancer: AudioEnhancer?, video
                                 Head("Sound mode")
                                 Choices { SoundMode.entries.forEach { m -> Chip(enhancer.mode == m, { enhancer.apply(m) }) { Label(m.label) } } }
                             }
-                            Level("Volume boost", enhancer.boost, 0f..1f) { enhancer.volumeBoost(it) }
-                            Level("Bass boost", enhancer.bass, 0f..1f) { enhancer.bassBoost(it) }
+                            GlassSlider("Volume boost", enhancer.boost, 0f..1f, 0f) { enhancer.volumeBoost(it) }
+                            GlassSlider("Bass boost", enhancer.bass, 0f..1f, 0f) { enhancer.bassBoost(it) }
+                            if (enhancer.unsupported) Label("This device does not support that boost")
                         }
                         for ((type, name) in listOf(C.TRACK_TYPE_AUDIO to "Audio track", C.TRACK_TYPE_TEXT to "Subtitles")) {
                             val groups = tracks.groups.filter { it.type == type }
@@ -206,7 +210,6 @@ fun PlayerPanel(start: PanelTab, player: Player, enhancer: AudioEnhancer?, video
                     }
                 }
             }
-        }
     }
 }
 
@@ -222,22 +225,12 @@ private fun Choices(content: @Composable () -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 
 @Composable
-private fun Level(name: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
-    Column {
-        Head(name)
-        Slider(value, onChange, valueRange = range)
-    }
-}
-
-@Composable
 private fun Chip(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(14.dp)
     Column(
-        modifier.onFocusChanged { focused = it.isFocused }.clip(shape)
-            .background(if (selected) OrbitColors.Indigo else Color.White.copy(alpha = if (focused) 0.24f else 0.08f))
-            .border(2.dp, if (focused) Color.White else Color.Transparent, shape)
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier.onFocusChanged { focused = it.isFocused }
+            .glass(RoundedCornerShape(16.dp), active = selected, focused = focused)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally, content = content,
     )
 }

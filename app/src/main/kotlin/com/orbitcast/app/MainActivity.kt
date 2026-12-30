@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
                         AppNav()
                     }
                 }
+                com.orbitcast.app.ui.art.LoadingOverlay()
             }
         }
     }
